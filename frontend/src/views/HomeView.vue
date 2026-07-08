@@ -51,10 +51,9 @@ function startChat() {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 100dvh;
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 56px 28px 28px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 40px 28px 28px;
   background: var(--bg);
 }
 

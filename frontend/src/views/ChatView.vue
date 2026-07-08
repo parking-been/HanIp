@@ -54,8 +54,8 @@ function handleSend(text) {
 <template>
   <div class="chat-view">
     <header class="chat-header">
-      <span class="brand">한입</span>
-      <span class="brand-sub">연말정산 혜택 챗봇</span>
+      <span class="brand">AI도우미</span>
+      <span class="brand-sub">궁금한 상황을 말씀해 주세요</span>
     </header>
 
     <div ref="scrollEl" class="chat-scroll">
@@ -83,9 +83,7 @@ function handleSend(text) {
 .chat-view {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
-  max-width: 560px;
-  margin: 0 auto;
+  height: 100%;
   background: var(--surface);
 }
 
@@ -125,7 +123,7 @@ function handleSend(text) {
 
 .chat-input-wrap {
   flex: 0 0 auto;
-  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  padding: 12px 16px;
   background: var(--bg);
   border-top: 1px solid var(--border);
 }
