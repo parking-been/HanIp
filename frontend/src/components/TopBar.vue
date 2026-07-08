@@ -1,4 +1,6 @@
 <script setup>
+import logo from '@/assets/icons/hanIp-logo2.png'
+
 defineProps({
   title: { type: String, required: true },
 })
@@ -8,7 +10,10 @@ defineProps({
 
 <template>
   <header class="top-bar">
-    <span class="title">{{ title }}</span>
+    <span class="title-group">
+      <img class="logo" :src="logo" alt="" />
+      <span class="title">{{ title }}</span>
+    </span>
     <button type="button" class="bell" aria-label="알림">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
         <path
@@ -37,6 +42,18 @@ defineProps({
   padding: 16px 20px;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
+}
+
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
 }
 
 .title {
