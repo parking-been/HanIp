@@ -1,9 +1,14 @@
 <script setup>
+import { useRoute } from 'vue-router'
+import TopBar from '@/components/TopBar.vue'
 import BottomNav from '@/components/BottomNav.vue'
+
+const route = useRoute()
 </script>
 
 <template>
   <div class="app-shell">
+    <TopBar :title="route.meta.title" />
     <div class="app-outlet">
       <RouterView />
     </div>

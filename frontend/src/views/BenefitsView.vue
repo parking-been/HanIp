@@ -35,10 +35,7 @@ function openChat() {
 
 <template>
   <div class="benefits">
-    <header class="benefits-header">
-      <h1>절세추천</h1>
-      <p class="lede">지금 받을 수 있는 혜택을 찾아보세요</p>
-    </header>
+    <p class="lede">지금 받을 수 있는 혜택을 찾아보세요</p>
 
     <div class="benefit-grid">
       <button
@@ -78,21 +75,10 @@ function openChat() {
   background: var(--bg);
 }
 
-.benefits-header {
-  margin-bottom: 20px;
-}
-
-h1 {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  margin: 0 0 6px;
-}
-
 .lede {
   font-size: 14px;
   color: var(--text-muted);
-  margin: 0;
+  margin: 0 0 20px;
 }
 
 .benefit-grid {

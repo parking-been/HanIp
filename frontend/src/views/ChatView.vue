@@ -53,11 +53,6 @@ function handleSend(text) {
 
 <template>
   <div class="chat-view">
-    <header class="chat-header">
-      <span class="brand">AI도우미</span>
-      <span class="brand-sub">궁금한 상황을 말씀해 주세요</span>
-    </header>
-
     <div ref="scrollEl" class="chat-scroll">
       <template v-for="m in messages" :key="m.id">
         <ChatBubble v-if="m.type === 'bubble'" :role="m.role" :content="m.content" />
@@ -85,27 +80,6 @@ function handleSend(text) {
   flex-direction: column;
   height: 100%;
   background: var(--surface);
-}
-
-.chat-header {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 18px 20px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
-}
-
-.brand {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.brand-sub {
-  font-size: 13px;
-  color: var(--text-muted);
 }
 
 .chat-scroll {

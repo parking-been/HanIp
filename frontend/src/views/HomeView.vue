@@ -17,8 +17,6 @@ function startChat() {
 <template>
   <div class="home">
     <div class="home-content">
-      <div class="brand-mark">한입</div>
-
       <h1>
         연말정산 혜택,<br />
         대화 한 번이면 충분해요
@@ -55,17 +53,6 @@ function startChat() {
   overflow-y: auto;
   padding: 40px 28px 28px;
   background: var(--bg);
-}
-
-.brand-mark {
-  display: inline-block;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--blue);
-  background: var(--blue-wash);
-  padding: 6px 12px;
-  border-radius: 10px;
-  margin-bottom: 28px;
 }
 
 h1 {
