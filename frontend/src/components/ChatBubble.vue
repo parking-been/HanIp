@@ -1,0 +1,45 @@
+<script setup>
+defineProps({
+  role: {
+    type: String,
+    required: true,
+    validator: (v) => ['user', 'assistant'].includes(v),
+  },
+  content: { type: String, required: true },
+})
+</script>
+
+<template>
+  <div class="bubble-row" :class="{ 'from-user': role === 'user' }">
+    <div class="bubble" :class="role">{{ content }}</div>
+  </div>
+</template>
+
+<style scoped>
+.bubble-row {
+  display: flex;
+}
+.bubble-row.from-user {
+  justify-content: flex-end;
+}
+
+.bubble {
+  max-width: 78%;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.bubble.user {
+  background: var(--blue);
+  color: #fff;
+  border-radius: 18px 18px 4px 18px;
+}
+
+.bubble.assistant {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 18px 18px 18px 4px;
+}
+</style>
