@@ -28,7 +28,7 @@ from recommender import (  # noqa: E402
     generate_fallback_answer,
     generate_recommendation_card,
 )
-from tag_extractor import extract_tags, save_user_tags  # noqa: E402
+from tag_extractor import TAG_CATALOG, extract_tags, save_user_tags  # noqa: E402
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
@@ -91,6 +91,23 @@ class ClarifyAnswerResponse(BaseModel):
     condition: ConditionResult
 
 
+class ScanRequest(BaseModel):
+    profile: dict
+
+
+class BenefitCandidate(BaseModel):
+    tag_name: str
+    benefit_name: str
+    summary: str
+    benefit_value: str
+    status: str  # "신청 가능" | "확인 필요"
+    conditions: list[ConditionResult]
+
+
+class ScanResponse(BaseModel):
+    candidates: list[BenefitCandidate]
+
+
 # ---------- 엔드포인트 ----------
 
 
@@ -123,6 +140,45 @@ def recommend(req: RecommendRequest):
                     )
                 )
             return RecommendResponse(tags=tags, recommendations=recommendations)
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
+    finally:
+        driver.close()
+
+
+@app.post("/benefits/scan", response_model=ScanResponse)
+def benefits_scan(req: ScanRequest):
+    """
+    자유 텍스트 없이(extract_tags 미사용) 카탈로그의 전체 태그를 순회하며 혜택을 스캔한다.
+    조건 중 하나라도 '미충족'이면 그 혜택은 후보에서 제외(필터링). 나머지만 상태를 매겨
+    후보로 반환한다 (0~3개, 사용자 프로필에 따라 다름).
+    """
+    driver = GraphDatabase.driver(URI, auth=(USER, PASSWORD))
+    try:
+        with driver.session() as session:
+            candidates = []
+            for tag in TAG_CATALOG:
+                tag_name = tag["tag_name"]
+                records = traverse_graph(session, [tag_name])
+                for record in records:
+                    report = build_benefit_report(record, req.profile)
+                    statuses = [c["status"] for c in report["conditions"]]
+
+                    if "미충족" in statuses:
+                        continue  # 필터링 아웃: 명백히 해당 안 됨
+
+                    status = "확인 필요" if "미확인" in statuses else "신청 가능"
+                    candidates.append(
+                        BenefitCandidate(
+                            tag_name=tag_name,
+                            benefit_name=report["benefit"]["name"],
+                            summary=report["benefit"].get("summary", ""),
+                            benefit_value=report["benefit"].get("benefit_value", ""),
+                            status=status,
+                            conditions=[ConditionResult(**c) for c in report["conditions"]],
+                        )
+                    )
+            return ScanResponse(candidates=candidates)
     except Exception as e:
         raise HTTPException(status_code=502, detail=str(e)) from e
     finally:
