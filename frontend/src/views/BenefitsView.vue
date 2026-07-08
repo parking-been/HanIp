@@ -1,35 +1,41 @@
 <script setup>
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { scanBenefits } from '@/api/client'
+import { useProfileStore } from '@/stores/profile'
+import { useCoachingStore } from '@/stores/coaching'
 
 const router = useRouter()
+const profileStore = useProfileStore()
+const coachingStore = useCoachingStore()
 
-const BENEFITS = [
-  {
-    emoji: '🏠',
-    name: '월세 세액공제',
-    headline: '최대 17%',
-    tag: '#월세환급',
-    prompt: '월세 살아',
-  },
-  {
-    emoji: '👓',
-    name: '의료비 세액공제',
-    headline: '연 50만원',
-    tag: '#안경·렌즈',
-    prompt: '안경 샀어요',
-  },
-  {
-    emoji: '💳',
-    name: '신용카드 소득공제',
-    headline: '최대 30%',
-    tag: '#카드공제',
-    prompt: '신용카드 많이 썼어요',
-  },
-]
+const candidates = ref([])
+const loading = ref(true)
+const errorMessage = ref('')
 
-function openChat() {
-  // TODO: prompt를 초기 메시지로 넘겨서 바로 상담 시작하도록 연결
-  router.push({ name: 'chat' })
+const STATUS_BADGE = {
+  '신청 가능': { label: '지금 신청 가능', class: 'badge-met' },
+  '확인 필요': { label: '확인 필요', class: 'badge-warn' },
+}
+
+async function loadCandidates() {
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    const data = await scanBenefits(profileStore.profile)
+    candidates.value = data.candidates
+  } catch {
+    errorMessage.value = '혜택을 불러오지 못했어요. FastAPI 서버가 켜져 있는지 확인해 주세요.'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadCandidates)
+
+function openCoaching(candidate) {
+  coachingStore.start(candidate)
+  router.push({ name: 'chat', query: { benefit: candidate.tag_name } })
 }
 </script>
 
@@ -37,18 +43,28 @@ function openChat() {
   <div class="benefits">
     <p class="lede">지금 받을 수 있는 혜택을 찾아보세요</p>
 
-    <div class="benefit-grid">
+    <p v-if="loading" class="status-text">스캔 중이에요...</p>
+    <p v-else-if="errorMessage" class="status-text error">{{ errorMessage }}</p>
+    <p v-else-if="candidates.length === 0" class="status-text">
+      지금 조건에 맞는 혜택이 없어요.
+    </p>
+
+    <div v-else class="benefit-list">
       <button
-        v-for="b in BENEFITS"
-        :key="b.name"
+        v-for="c in candidates"
+        :key="c.tag_name"
         type="button"
         class="benefit-card"
-        @click="openChat"
+        @click="openCoaching(c)"
       >
-        <span class="benefit-emoji" aria-hidden="true">{{ b.emoji }}</span>
-        <span class="benefit-name">{{ b.name }}</span>
-        <span class="benefit-headline">{{ b.headline }}</span>
-        <span class="benefit-tag">{{ b.tag }}</span>
+        <div class="benefit-top">
+          <span class="benefit-name">{{ c.benefit_name }}</span>
+          <span class="badge" :class="STATUS_BADGE[c.status].class">
+            {{ STATUS_BADGE[c.status].label }}
+          </span>
+        </div>
+        <p class="benefit-summary">{{ c.summary }}</p>
+        <p class="benefit-value">{{ c.benefit_value }}</p>
       </button>
     </div>
 
@@ -81,9 +97,20 @@ function openChat() {
   margin: 0 0 20px;
 }
 
-.benefit-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.status-text {
+  font-size: 14px;
+  color: var(--text-muted);
+  padding: 24px 0;
+  text-align: center;
+}
+
+.status-text.error {
+  color: var(--danger);
+}
+
+.benefit-list {
+  display: flex;
+  flex-direction: column;
   gap: 12px;
   margin-bottom: 14px;
 }
@@ -97,7 +124,7 @@ function openChat() {
   text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   cursor: pointer;
   font-family: inherit;
   transition: border-color 120ms ease;
@@ -107,30 +134,58 @@ function openChat() {
   border-color: var(--blue);
 }
 
-.benefit-card:nth-child(3) {
-  grid-column: 1 / -1;
-}
-
-.benefit-emoji {
-  font-size: 22px;
+.benefit-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .benefit-name {
-  font-size: 13.5px;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-.benefit-headline {
-  font-size: 19px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text);
 }
 
-.benefit-tag {
+.badge {
+  flex: 0 0 auto;
   font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.badge-met {
+  background: var(--met-wash);
+  color: var(--met);
+}
+
+.badge-warn {
+  background: var(--warn-wash);
+  color: #a66a00;
+}
+
+@media (prefers-color-scheme: dark) {
+  .badge-warn {
+    color: var(--warn);
+  }
+}
+:root[data-theme='dark'] .badge-warn {
+  color: var(--warn);
+}
+
+.benefit-summary {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.benefit-value {
+  font-size: 13px;
   color: var(--blue);
   font-weight: 600;
+  margin: 0;
 }
 
 .more-card {

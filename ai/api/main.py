@@ -15,6 +15,7 @@ from typing import Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from neo4j import GraphDatabase
 from pydantic import BaseModel
 
@@ -37,6 +38,16 @@ USER = os.environ["NEO4J_USERNAME"]
 PASSWORD = os.environ["NEO4J_PASSWORD"]
 
 app = FastAPI(title="한입 Graph RAG API")
+
+# 개발 단계: Vite 개발 서버(frontend)가 다른 포트(5173)에서 이 API를 직접 호출하므로 CORS 허용.
+# TODO(Spring 연동): Spring이 프록시하게 되면 브라우저가 아니라 서버끼리 호출이라 이 설정은
+# 불필요해지거나, Spring의 오리진만 허용하도록 좁혀야 함.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 # ---------- 스키마 ----------
