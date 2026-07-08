@@ -1,0 +1,12 @@
+{
+  "name": "김갓생",
+  "age": 26,
+  "income_type": "근로",
+  "salary": 36000000,
+  "housing_type": "월세",
+  "owns_house": false,
+  "monthly_rent": 500000,
+  "expenses": [
+    { "merchant": "OO안경원", "amount": 150000 }
+  ]
+}

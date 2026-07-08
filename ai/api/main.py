@@ -1,0 +1,161 @@
+"""
+Phase 1: 기존 Python Graph RAG 파이프라인(src/)을 REST API로 노출하는 FastAPI 앱.
+
+완전히 무상태(stateless)로 설계 — "지금 몇 번째 미확인 조건을 묻는 중인지" 같은 대화 상태는
+이 서비스가 들고 있지 않고, 매 요청마다 필요한 데이터(프로필, 조건)를 전부 받아서 그때그때
+계산만 한다. 세션/유저/대화이력 관리는 Phase 2의 Spring이 담당.
+
+실행: uvicorn api.main:app --reload --port 8000
+"""
+
+import os
+import sys
+from pathlib import Path
+from typing import Optional
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
+from neo4j import GraphDatabase
+from pydantic import BaseModel
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from clarifier import generate_question, parse_answer  # noqa: E402
+from graph_search import build_benefit_report, classify_condition, traverse_graph  # noqa: E402
+from law_retriever import vector_search_law_clauses  # noqa: E402
+from recommender import (  # noqa: E402
+    RecommendationCard,
+    generate_fallback_answer,
+    generate_recommendation_card,
+)
+from tag_extractor import extract_tags, save_user_tags  # noqa: E402
+
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+URI = os.environ["NEO4J_URI"]
+USER = os.environ["NEO4J_USERNAME"]
+PASSWORD = os.environ["NEO4J_PASSWORD"]
+
+app = FastAPI(title="한입 Graph RAG API")
+
+
+# ---------- 스키마 ----------
+
+
+class RecommendRequest(BaseModel):
+    text: str
+    profile: dict
+
+
+class ConditionResult(BaseModel):
+    name: str
+    check_field: str
+    operator: str
+    expected: str
+    status: str
+    reason: Optional[str] = None
+
+
+class BenefitRecommendation(BaseModel):
+    benefit_name: str
+    conditions: list[ConditionResult]
+    docs: list[str]
+    actions: list[str]
+    laws: list[str]
+    card: RecommendationCard
+
+
+class RecommendResponse(BaseModel):
+    tags: list[str]
+    recommendations: list[BenefitRecommendation] = []
+    fallback_answer: Optional[str] = None
+
+
+class ClarifyQuestionRequest(BaseModel):
+    condition: ConditionResult
+
+
+class ClarifyQuestionResponse(BaseModel):
+    question: str
+
+
+class ClarifyAnswerRequest(BaseModel):
+    condition: ConditionResult
+    question: str
+    answer_text: str
+    profile: dict
+
+
+class ClarifyAnswerResponse(BaseModel):
+    value: Optional[object] = None
+    condition: ConditionResult
+
+
+# ---------- 엔드포인트 ----------
+
+
+@app.post("/recommend", response_model=RecommendResponse)
+def recommend(req: RecommendRequest):
+    driver = GraphDatabase.driver(URI, auth=(USER, PASSWORD))
+    try:
+        with driver.session() as session:
+            tags = extract_tags(req.text, req.profile)
+            save_user_tags(session, req.profile, tags)
+
+            if not tags:
+                law_clauses = vector_search_law_clauses(session, req.text)
+                answer = generate_fallback_answer(req.text, law_clauses)
+                return RecommendResponse(tags=tags, fallback_answer=answer)
+
+            records = traverse_graph(session, tags)
+            recommendations = []
+            for record in records:
+                report = build_benefit_report(record, req.profile)
+                card = generate_recommendation_card(report)
+                recommendations.append(
+                    BenefitRecommendation(
+                        benefit_name=report["benefit"]["name"],
+                        conditions=[ConditionResult(**c) for c in report["conditions"]],
+                        docs=[d["name"] for d in report["docs"]],
+                        actions=[a["name"] for a in report["actions"]],
+                        laws=[f"{l['law_name']} {l['article']}" for l in report["laws"]],
+                        card=card,
+                    )
+                )
+            return RecommendResponse(tags=tags, recommendations=recommendations)
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
+    finally:
+        driver.close()
+
+
+@app.post("/clarify/question", response_model=ClarifyQuestionResponse)
+def clarify_question(req: ClarifyQuestionRequest):
+    try:
+        question = generate_question(req.condition.model_dump())
+        return ClarifyQuestionResponse(question=question)
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
+
+
+@app.post("/clarify/answer", response_model=ClarifyAnswerResponse)
+def clarify_answer(req: ClarifyAnswerRequest):
+    try:
+        condition = req.condition.model_dump()
+        value = parse_answer(condition, req.question, req.answer_text)
+
+        profile = dict(req.profile)
+        if value is not None:
+            profile[condition["check_field"]] = value
+            updated = classify_condition(condition, profile)
+        else:
+            updated = condition
+
+        return ClarifyAnswerResponse(value=value, condition=ConditionResult(**updated))
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
