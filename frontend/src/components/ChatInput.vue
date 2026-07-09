@@ -29,8 +29,9 @@ function submit() {
   gap: 8px;
   align-items: center;
   background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  border: var(--elevation-border);
+  box-shadow: var(--elevation-shadow);
+  border-radius: var(--radius-pill);
   padding: 6px 6px 6px 18px;
 }
 
@@ -51,7 +52,7 @@ function submit() {
 .send-btn {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   border: none;
   background: var(--blue);
   color: #fff;

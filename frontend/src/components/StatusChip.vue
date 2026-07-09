@@ -25,7 +25,7 @@ const LABEL = { met: '충족', not_met: '미충족', unknown: '미확인' }
   font-size: 13px;
   font-weight: 600;
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .chip-dot {

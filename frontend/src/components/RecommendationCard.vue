@@ -1,4 +1,6 @@
 <script setup>
+import StatusChip from '@/components/StatusChip.vue'
+
 defineProps({
   benefitName: { type: String, default: '' },
   reason: { type: String, required: true },
@@ -16,12 +18,12 @@ defineProps({
     <p class="card-reason">{{ reason }}</p>
 
     <div v-if="metSummary" class="card-row">
-      <span class="row-mark mark-met" aria-hidden="true">✓</span>
+      <StatusChip status="met" />
       <p class="row-text">{{ metSummary }}</p>
     </div>
 
     <div v-if="unresolvedSummary" class="card-row">
-      <span class="row-mark mark-warn" aria-hidden="true">?</span>
+      <StatusChip status="unknown" />
       <p class="row-text">{{ unresolvedSummary }}</p>
     </div>
 
@@ -36,11 +38,11 @@ defineProps({
 <style scoped>
 .card {
   background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 18px 18px 18px 4px;
+  border: var(--elevation-border);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
   padding: 18px 18px 14px;
   max-width: 82%;
-  box-shadow: var(--shadow);
+  box-shadow: var(--elevation-shadow);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -67,29 +69,6 @@ defineProps({
   gap: 10px;
 }
 
-.row-mark {
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: #fff;
-  margin-top: 1px;
-}
-
-.mark-met {
-  background: var(--met);
-}
-
-.mark-warn {
-  background: var(--warn);
-  color: #5a3d00;
-}
-
 .row-text {
   flex: 1 1 auto;
   font-size: var(--font-size-caption);
@@ -100,7 +79,7 @@ defineProps({
 
 .card-action {
   background: var(--blue-wash);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
 }
 

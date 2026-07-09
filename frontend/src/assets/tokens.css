@@ -23,6 +23,23 @@
   --shadow-md: 0 8px 24px rgba(25, 31, 40, 0.1);
   --shell-backdrop: #dee2e8;
 
+  /* Radius 스케일 — 앱 전체에서 8개 이상 제각각이던 값을 3단계 + pill로 통일한다.
+     sm: 인풋/보조 컨트롤/작은 내부 박스, md: 사각 아이콘뱃지·목록형 버튼,
+     lg: 카드(추천 카드, 혜택 카드, 홈 카테고리 카드 등). pill(999px)은 정사각형
+     요소에 쓰면 완전한 원이 되므로 원형 아이콘뱃지에도 그대로 재사용한다. */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Elevation — 카드/인풋/말풍선처럼 배경 위에 "떠 있는" 표면은 하나의
+     신호로만 구분한다. 라이트 모드는 그림자만 쓰고 테두리는 없음(Toss 스타일),
+     다크 모드는 어두운 배경에서 그림자가 잘 안 보이므로 대신 옅은 테두리를
+     쓰고 그림자는 뺀다 — 같은 요소에 테두리+그림자를 동시에 쓰는 이중
+     elevation 신호는 만들지 않는다. */
+  --elevation-border: none;
+  --elevation-shadow: var(--shadow);
+
   color-scheme: light;
 }
 
@@ -42,6 +59,8 @@
     --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.45);
     --shell-backdrop: #090b0f;
+    --elevation-border: 1px solid var(--border);
+    --elevation-shadow: none;
     color-scheme: dark;
   }
 }
@@ -59,6 +78,8 @@
   --warn-wash: #3a2e0e;
   --danger-wash: #3a1b20;
   --shell-backdrop: #090b0f;
+  --elevation-border: 1px solid var(--border);
+  --elevation-shadow: none;
   color-scheme: dark;
 }
 
@@ -75,5 +96,7 @@
   --warn-wash: #fff7e0;
   --danger-wash: #feecee;
   --shell-backdrop: #dee2e8;
+  --elevation-border: none;
+  --elevation-shadow: var(--shadow);
   color-scheme: light;
 }
