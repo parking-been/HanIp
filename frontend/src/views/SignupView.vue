@@ -150,7 +150,7 @@ async function handleSubmit() {
   flex-direction: column;
   height: 100%;
   overflow-y: auto;
-  padding: 20px 24px 32px;
+  padding: 20px var(--page-padding-x-loose) 32px;
   background: var(--bg);
 }
 
@@ -172,7 +172,7 @@ async function handleSubmit() {
 }
 
 .signup-top h1 {
-  font-size: 17px;
+  font-size: var(--font-size-title);
   font-weight: 700;
   margin: 0;
 }
@@ -194,7 +194,7 @@ async function handleSubmit() {
 }
 
 .field-label {
-  font-size: 13px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -209,7 +209,7 @@ async function handleSubmit() {
   background: var(--bg);
   color: var(--text);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   padding: 13px 14px;
   outline: none;
   transition: border-color 120ms ease;
@@ -224,7 +224,7 @@ async function handleSubmit() {
   align-items: center;
   gap: 10px;
   margin-top: 8px;
-  font-size: 13px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -238,7 +238,7 @@ async function handleSubmit() {
 }
 
 .divider-hint {
-  font-size: 12.5px;
+  font-size: var(--font-size-micro);
   color: var(--text-muted);
   margin: -8px 0 0;
 }
@@ -262,7 +262,7 @@ async function handleSubmit() {
 }
 
 .error {
-  font-size: 13px;
+  font-size: var(--font-size-caption);
   color: var(--danger);
   margin: 0;
 }
@@ -274,7 +274,7 @@ async function handleSubmit() {
   background: var(--blue);
   color: #fff;
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--font-size-button);
   font-weight: 700;
   padding: 16px;
   cursor: pointer;

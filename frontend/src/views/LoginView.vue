@@ -79,7 +79,7 @@ async function handleSubmit() {
   justify-content: center;
   height: 100%;
   overflow-y: auto;
-  padding: 40px 28px;
+  padding: 40px var(--page-padding-x-loose);
   background: var(--bg);
 }
 
@@ -95,14 +95,14 @@ async function handleSubmit() {
 }
 
 h1 {
-  font-size: 24px;
+  font-size: var(--font-size-heading);
   font-weight: 700;
   letter-spacing: -0.02em;
   margin: 0 0 14px;
 }
 
 .lede {
-  font-size: 15px;
+  font-size: var(--font-size-body);
   color: var(--text-muted);
   line-height: 1.6;
   margin: 0;
@@ -121,7 +121,7 @@ h1 {
   background: var(--bg);
   color: var(--text);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   padding: 15px 16px;
   outline: none;
   transition: border-color 120ms ease;
@@ -136,7 +136,7 @@ h1 {
 }
 
 .notice {
-  font-size: 13px;
+  font-size: var(--font-size-caption);
   color: var(--blue);
   background: var(--blue-wash);
   border-radius: 10px;
@@ -145,7 +145,7 @@ h1 {
 }
 
 .error {
-  font-size: 13px;
+  font-size: var(--font-size-caption);
   color: var(--danger);
   margin: 0;
 }
@@ -157,7 +157,7 @@ h1 {
   background: var(--blue);
   color: #fff;
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--font-size-button);
   font-weight: 700;
   padding: 16px;
   cursor: pointer;
@@ -177,7 +177,7 @@ h1 {
 
 .signup-link {
   text-align: center;
-  font-size: 13.5px;
+  font-size: var(--font-size-caption);
   color: var(--text-muted);
   margin: 4px 0 0;
 }
