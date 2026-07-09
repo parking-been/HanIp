@@ -64,7 +64,7 @@ function handleLogout() {
 .logout-btn {
   appearance: none;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--danger);
   font-family: inherit;

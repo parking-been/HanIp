@@ -204,19 +204,20 @@ async function handleSubmit() {
 .field input[type='password'],
 .field input[type='number'] {
   appearance: none;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: var(--elevation-border);
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);
   font-family: inherit;
   font-size: var(--font-size-body);
   padding: 13px 14px;
   outline: none;
+  box-shadow: var(--elevation-shadow);
   transition: border-color 120ms ease;
 }
 
 .field input:focus-visible {
-  border-color: var(--blue);
+  border: 1px solid var(--blue);
 }
 
 .divider {
@@ -270,7 +271,7 @@ async function handleSubmit() {
 .submit {
   appearance: none;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   background: var(--blue);
   color: #fff;
   font-family: inherit;

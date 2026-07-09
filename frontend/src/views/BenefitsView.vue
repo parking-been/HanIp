@@ -2,6 +2,8 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { scanBenefits } from '@/api/client'
+import PillBadge from '@/components/PillBadge.vue'
+import IconBadge from '@/components/IconBadge.vue'
 
 const router = useRouter()
 
@@ -10,8 +12,8 @@ const loading = ref(true)
 const errorMessage = ref('')
 
 const STATUS_BADGE = {
-  '신청 가능': { label: '지금 신청 가능', class: 'badge-met' },
-  '확인 필요': { label: '확인 필요', class: 'badge-warn' },
+  '신청 가능': { label: '지금 신청 가능', tone: 'met' },
+  '확인 필요': { label: '확인 필요', tone: 'warn' },
 }
 
 async function loadCandidates() {
@@ -61,7 +63,7 @@ function shortTag(tagName) {
         @click="openCoaching(c)"
       >
         <div class="benefit-top">
-          <span class="benefit-icon" aria-hidden="true">
+          <IconBadge shape="circle" tone="blue" :size="36" class="benefit-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
               <path
@@ -71,16 +73,14 @@ function shortTag(tagName) {
                 stroke-linecap="round"
               />
             </svg>
-          </span>
+          </IconBadge>
           <span class="benefit-name">{{ c.benefit_name }}</span>
-          <span class="badge" :class="STATUS_BADGE[c.status].class">
-            {{ STATUS_BADGE[c.status].label }}
-          </span>
+          <PillBadge :tone="STATUS_BADGE[c.status].tone">{{ STATUS_BADGE[c.status].label }}</PillBadge>
         </div>
         <p class="benefit-summary">{{ c.summary }}</p>
         <p class="benefit-value">{{ c.benefit_value }}</p>
         <div class="benefit-bottom">
-          <span class="tag-chip">#{{ shortTag(c.tag_name) }}</span>
+          <PillBadge tone="info">#{{ shortTag(c.tag_name) }}</PillBadge>
         </div>
       </button>
     </div>
@@ -90,12 +90,12 @@ function shortTag(tagName) {
         <div class="more-title">더 많은 혜택 찾기</div>
         <div class="more-desc">AI도우미에게 상황을 말씀해 주시면 바로 확인해드려요</div>
       </div>
-      <span class="more-icon" aria-hidden="true">
+      <IconBadge shape="circle" tone="inverse" :size="36" class="more-icon">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
           <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2" />
           <path d="M20 20L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
-      </span>
+      </IconBadge>
     </div>
   </div>
 </template>
@@ -134,9 +134,9 @@ function shortTag(tagName) {
 
 .benefit-card {
   appearance: none;
-  border: 1px solid var(--border);
+  border: var(--elevation-border);
   background: var(--bg);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   padding: 18px 16px;
   text-align: left;
   display: flex;
@@ -144,10 +144,22 @@ function shortTag(tagName) {
   gap: 6px;
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 120ms ease;
+  box-shadow: var(--elevation-shadow);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .benefit-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+@media (prefers-color-scheme: dark) {
+  .benefit-card:hover {
+    border-color: var(--blue);
+  }
+}
+:root[data-theme='dark'] .benefit-card:hover {
   border-color: var(--blue);
 }
 
@@ -157,50 +169,11 @@ function shortTag(tagName) {
   gap: 10px;
 }
 
-.benefit-icon {
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--blue);
-  background: var(--blue-wash);
-  border-radius: 50%;
-}
-
 .benefit-name {
   flex: 1 1 auto;
   font-size: var(--font-size-body);
   font-weight: 700;
   color: var(--text);
-}
-
-.badge {
-  flex: 0 0 auto;
-  font-size: var(--font-size-micro);
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.badge-met {
-  background: var(--met-wash);
-  color: var(--met);
-}
-
-.badge-warn {
-  background: var(--warn-wash);
-  color: #a66a00;
-}
-
-@media (prefers-color-scheme: dark) {
-  .badge-warn {
-    color: var(--warn);
-  }
-}
-:root[data-theme='dark'] .badge-warn {
-  color: var(--warn);
 }
 
 .benefit-summary {
@@ -225,16 +198,6 @@ function shortTag(tagName) {
   margin-top: 6px;
 }
 
-.tag-chip {
-  flex: 0 0 auto;
-  font-size: var(--font-size-micro);
-  font-weight: 600;
-  color: var(--blue-strong);
-  background: var(--blue-wash);
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
 .more-card {
   display: flex;
   align-items: center;
@@ -242,7 +205,7 @@ function shortTag(tagName) {
   gap: 12px;
   background: var(--blue);
   color: #fff;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   padding: 18px 20px;
 }
 
@@ -258,14 +221,4 @@ function shortTag(tagName) {
   line-height: 1.4;
 }
 
-.more-icon {
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 </style>

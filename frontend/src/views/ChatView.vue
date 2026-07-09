@@ -173,10 +173,10 @@ onMounted(() => {
 
 .example-chip {
   appearance: none;
-  border: 1px solid var(--border);
+  border: var(--elevation-border);
   background: var(--bg);
   color: var(--text);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   padding: 13px 14px;
   display: flex;
   align-items: center;
@@ -186,10 +186,22 @@ onMounted(() => {
   font-size: var(--font-size-body);
   text-align: left;
   cursor: pointer;
-  transition: border-color 120ms ease;
+  box-shadow: var(--elevation-shadow);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .example-chip:hover {
+  box-shadow: var(--shadow-md);
+}
+
+@media (prefers-color-scheme: dark) {
+  .example-chip:hover {
+    border-color: var(--blue);
+  }
+}
+:root[data-theme='dark'] .example-chip:hover {
   border-color: var(--blue);
 }
 

@@ -1,5 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router'
+import IconBadge from '@/components/IconBadge.vue'
 
 const router = useRouter()
 
@@ -33,7 +34,9 @@ function startChat() {
       <h2 class="section-title">이런 혜택부터 확인해보세요</h2>
       <div class="category-grid">
         <div v-for="c in CATEGORIES" :key="c.name" class="category-card">
-          <span class="category-icon" aria-hidden="true">{{ c.emoji }}</span>
+          <IconBadge shape="square" tone="blue" :size="44" class="category-icon">
+            <span aria-hidden="true">{{ c.emoji }}</span>
+          </IconBadge>
           <div class="category-name">{{ c.name }}</div>
           <div class="category-desc">{{ c.desc }}</div>
         </div>
@@ -76,7 +79,7 @@ h1 {
   width: 100%;
   appearance: none;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: #fff;
   color: var(--blue-strong);
   font-family: inherit;
@@ -127,19 +130,13 @@ h1 {
   gap: 10px;
   padding: 18px 14px;
   background: var(--surface);
-  border-radius: 18px;
+  border: var(--elevation-border);
+  box-shadow: var(--elevation-shadow);
+  border-radius: var(--radius-lg);
 }
 
 .category-icon {
-  flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: 21px;
-  background: var(--blue-wash);
-  border-radius: 14px;
 }
 
 .category-name {
