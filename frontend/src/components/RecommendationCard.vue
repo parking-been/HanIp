@@ -47,7 +47,7 @@ defineProps({
 }
 
 .card-title {
-  font-size: 15px;
+  font-size: var(--font-size-body);
   font-weight: 700;
   color: var(--text);
   padding-bottom: 10px;
@@ -55,7 +55,7 @@ defineProps({
 }
 
 .card-reason {
-  font-size: 14px;
+  font-size: var(--font-size-caption);
   color: var(--text);
   line-height: 1.55;
   margin: 0;
@@ -92,7 +92,7 @@ defineProps({
 
 .row-text {
   flex: 1 1 auto;
-  font-size: 13.5px;
+  font-size: var(--font-size-caption);
   color: var(--text);
   line-height: 1.55;
   margin: 0;
@@ -112,7 +112,7 @@ defineProps({
 .card-footer {
   padding-top: 12px;
   border-top: 1px solid var(--border);
-  font-size: 12px;
+  font-size: var(--font-size-micro);
   color: var(--text-muted);
 }
 </style>

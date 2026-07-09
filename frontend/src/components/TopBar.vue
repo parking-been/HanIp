@@ -57,7 +57,7 @@ defineProps({
 }
 
 .title {
-  font-size: 17px;
+  font-size: var(--font-size-title);
   font-weight: 700;
   letter-spacing: -0.01em;
 }

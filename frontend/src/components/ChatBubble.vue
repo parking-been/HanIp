@@ -26,7 +26,7 @@ defineProps({
 .bubble {
   max-width: 78%;
   padding: 12px 16px;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   line-height: 1.5;
 }
 

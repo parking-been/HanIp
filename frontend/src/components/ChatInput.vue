@@ -39,7 +39,7 @@ function submit() {
   border: none;
   background: transparent;
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   color: var(--text);
   outline: none;
 }
