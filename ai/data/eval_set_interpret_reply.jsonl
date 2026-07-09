@@ -1,0 +1,8 @@
+{"id": "ir-01", "category": "direct_answer_bool_yes", "question": "무주택 세대주이신가요?", "text": "네 맞아요", "expected_kind": "answer"}
+{"id": "ir-02", "category": "direct_answer_bool_no", "question": "무주택 세대주이신가요?", "text": "아니요 저희 집이에요", "expected_kind": "answer"}
+{"id": "ir-03", "category": "direct_answer_numeric", "question": "월세를 매달 얼마 내세요?", "text": "80만원이요", "expected_kind": "answer"}
+{"id": "ir-04", "category": "direct_answer_numeric_vague", "question": "주택의 면적은 몇 제곱미터인가요?", "text": "한 70제곱미터쯤 될 거예요", "expected_kind": "answer"}
+{"id": "ir-05", "category": "direct_answer_dont_know", "question": "주택의 면적은 몇 제곱미터인가요?", "text": "잘 모르겠어요", "expected_kind": "answer"}
+{"id": "ir-06", "category": "clarification_term", "question": "무주택 세대주이신가요?", "text": "무주택 세대주가 정확히 무슨 뜻이에요?", "expected_kind": "clarification"}
+{"id": "ir-07", "category": "clarification_offtopic", "question": "월세를 매달 얼마 내세요?", "text": "근데 신용카드 소득공제는 뭐예요?", "expected_kind": "clarification"}
+{"id": "ir-08", "category": "clarification_why", "question": "주택의 면적은 몇 제곱미터인가요?", "text": "그건 왜 필요한 건가요?", "expected_kind": "clarification"}
