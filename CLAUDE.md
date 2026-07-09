@@ -9,12 +9,22 @@ settlement (연말정산) benefits. Given a user profile (JSON) and a free-text 
 Neo4j knowledge graph to determine which benefits apply and classifies each eligibility condition
 as met / not-met / unknown, then generates a recommendation card citing the relevant law clause.
 
-This is explicitly a **pipeline, not an agent**: stages run in a fixed order (tag extraction →
-graph traversal → evidence retrieval → answer generation), the LLM does not choose tools or
-decide control flow. See `PLAN.md` §8 for the full design rationale (why Graph RAG over document
-RAG, why Neo4j over Postgres, why this isn't an agent) — read it before making architectural
-changes, since several choices here are deliberate hackathon/interview talking points, not
-oversights.
+This started as an explicit **pipeline, not an agent** during the 7-day hackathon build. The
+deterministic stages — graph traversal, 3-way condition classification (met/not-met/unknown) —
+stay a fixed-order pipeline permanently, since tax/legal correctness requires these to run every
+time, never skipped by LLM discretion. The currently-designed conversational layer
+(`.claude/plan/11`) is a **workflow with an LLM judgment node**, not an agent: a node
+(`interpret_reply`) uses an LLM to classify an ambiguous reply into one of two fixed branches
+(direct answer vs. a tangential question like "what does 인적공제 mean?"), but that's a
+classifier wired into fixed edges, not a tool-calling loop with any real autonomy — don't call it
+"agentic" in docs or interviews. A genuine tool-calling agent (LangGraph, real autonomy over which
+tools to call and in what order) is planned for a different, not-yet-designed spot — the
+multi-benefit intent-analysis step from the original hackathon deck (p.26 step 2, "AI 분석
+에이전트") — because that decision space is actually open-ended, unlike the two-way
+`interpret_reply` classification. See `PLAN.md` §8 Q3 for the full rationale (why Graph RAG over
+document RAG, why Neo4j over Postgres, where the real agent boundary is and isn't) — read it
+before making architectural changes, since several
+choices here are deliberate hackathon/interview talking points, not oversights.
 
 The project follows a 7-day build plan (see `PLAN.md` §6); check `README.md`'s checklist to see
 which days are actually done before assuming a component exists.
