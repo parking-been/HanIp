@@ -78,8 +78,8 @@ function shortTag(tagName) {
           </span>
         </div>
         <p class="benefit-summary">{{ c.summary }}</p>
+        <p class="benefit-value">{{ c.benefit_value }}</p>
         <div class="benefit-bottom">
-          <p class="benefit-value">{{ c.benefit_value }}</p>
           <span class="tag-chip">#{{ shortTag(c.tag_name) }}</span>
         </div>
       </button>
@@ -210,20 +210,19 @@ function shortTag(tagName) {
   margin: 0;
 }
 
+.benefit-value {
+  font-size: 14px;
+  color: var(--blue-strong);
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 2px 0 0;
+}
+
 .benefit-bottom {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  margin-top: 2px;
-}
-
-.benefit-value {
-  font-size: 20px;
-  color: var(--blue-strong);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  margin: 0;
+  margin-top: 6px;
 }
 
 .tag-chip {
