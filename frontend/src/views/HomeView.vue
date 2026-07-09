@@ -50,14 +50,14 @@ function startChat() {
 }
 
 .hero {
-  padding: 40px 28px 32px;
+  padding: 40px var(--page-padding-x) 32px;
   background: linear-gradient(135deg, var(--blue), var(--blue-strong));
   border-radius: 0 0 28px 28px;
   color: #fff;
 }
 
 h1 {
-  font-size: 28px;
+  font-size: var(--font-size-display);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.35;
@@ -66,7 +66,7 @@ h1 {
 }
 
 .lede {
-  font-size: 15.5px;
+  font-size: var(--font-size-body);
   color: rgba(255, 255, 255, 0.85);
   line-height: 1.6;
   margin: 0 0 28px;
@@ -80,7 +80,7 @@ h1 {
   background: #fff;
   color: var(--blue-strong);
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--font-size-button);
   font-weight: 700;
   padding: 16px;
   cursor: pointer;
@@ -99,17 +99,17 @@ h1 {
 
 .hero-hint {
   text-align: center;
-  font-size: 12.5px;
+  font-size: var(--font-size-micro);
   color: rgba(255, 255, 255, 0.75);
   margin: 12px 0 0;
 }
 
 .home-body {
-  padding: 28px 24px 32px;
+  padding: 28px var(--page-padding-x) 32px;
 }
 
 .section-title {
-  font-size: 14px;
+  font-size: var(--font-size-caption);
   font-weight: 700;
   color: var(--text-muted);
   margin: 0 0 14px;
@@ -143,25 +143,27 @@ h1 {
 }
 
 .category-name {
-  font-size: 14px;
+  font-size: var(--font-size-body);
   font-weight: 700;
 }
 
 .category-desc {
-  font-size: 12px;
+  font-size: var(--font-size-micro);
   color: var(--text-muted);
   line-height: 1.45;
 }
 
 @media (max-width: 400px) {
   .hero {
-    padding: 36px 20px 28px;
+    padding-top: 36px;
+    padding-bottom: 28px;
   }
   h1 {
     font-size: 25px;
   }
   .home-body {
-    padding: 24px 18px 28px;
+    padding-top: 24px;
+    padding-bottom: 28px;
   }
 }
 </style>

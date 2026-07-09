@@ -104,18 +104,18 @@ function shortTag(tagName) {
 .benefits {
   height: 100%;
   overflow-y: auto;
-  padding: 24px 20px 32px;
+  padding: 24px var(--page-padding-x) 32px;
   background: var(--bg);
 }
 
 .lede {
-  font-size: 14px;
+  font-size: var(--font-size-caption);
   color: var(--text-muted);
   margin: 0 0 20px;
 }
 
 .status-text {
-  font-size: 14px;
+  font-size: var(--font-size-caption);
   color: var(--text-muted);
   padding: 24px 0;
   text-align: center;
@@ -171,14 +171,14 @@ function shortTag(tagName) {
 
 .benefit-name {
   flex: 1 1 auto;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   font-weight: 700;
   color: var(--text);
 }
 
 .badge {
   flex: 0 0 auto;
-  font-size: 12px;
+  font-size: var(--font-size-micro);
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
@@ -204,14 +204,14 @@ function shortTag(tagName) {
 }
 
 .benefit-summary {
-  font-size: 13px;
+  font-size: var(--font-size-caption);
   color: var(--text-muted);
   line-height: 1.4;
   margin: 0;
 }
 
 .benefit-value {
-  font-size: 14px;
+  font-size: var(--font-size-body);
   color: var(--blue-strong);
   font-weight: 700;
   line-height: 1.4;
@@ -227,7 +227,7 @@ function shortTag(tagName) {
 
 .tag-chip {
   flex: 0 0 auto;
-  font-size: 11.5px;
+  font-size: var(--font-size-micro);
   font-weight: 600;
   color: var(--blue-strong);
   background: var(--blue-wash);
@@ -247,13 +247,13 @@ function shortTag(tagName) {
 }
 
 .more-title {
-  font-size: 15px;
+  font-size: var(--font-size-body);
   font-weight: 700;
   margin-bottom: 4px;
 }
 
 .more-desc {
-  font-size: 12.5px;
+  font-size: var(--font-size-micro);
   color: rgba(255, 255, 255, 0.85);
   line-height: 1.4;
 }

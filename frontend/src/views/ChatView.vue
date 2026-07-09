@@ -151,7 +151,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 20px;
+  padding: 20px var(--page-padding-x);
 }
 
 .bubble-row {
@@ -183,7 +183,7 @@ onMounted(() => {
   justify-content: space-between;
   gap: 8px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--font-size-body);
   text-align: left;
   cursor: pointer;
   transition: border-color 120ms ease;
@@ -200,7 +200,7 @@ onMounted(() => {
 
 .chat-input-wrap {
   flex: 0 0 auto;
-  padding: 12px 16px;
+  padding: 12px var(--page-padding-x);
   background: var(--bg);
   border-top: 1px solid var(--border);
 }

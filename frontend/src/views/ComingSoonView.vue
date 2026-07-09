@@ -38,7 +38,7 @@ function handleLogout() {
 .coming-soon {
   height: 100%;
   overflow-y: auto;
-  padding: 24px 20px;
+  padding: 24px var(--page-padding-x);
 }
 
 .empty-state {
@@ -56,7 +56,7 @@ function handleLogout() {
 }
 
 .empty-text {
-  font-size: 14px;
+  font-size: var(--font-size-caption);
   color: var(--text-muted);
   margin: 0;
 }
@@ -68,7 +68,7 @@ function handleLogout() {
   background: var(--bg);
   color: var(--danger);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   padding: 12px 24px;
   margin-top: 8px;
