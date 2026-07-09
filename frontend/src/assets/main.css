@@ -22,3 +22,18 @@ body {
 #app {
   height: 100dvh;
 }
+
+/* 560px 초과 뷰포트에서는 앱을 화면 가득 채우지 않고, 배경과 분리된
+   카드형 프레임으로 띄워서 "앱 화면"임을 드러낸다 (모바일 폭 이하는
+   기존 풀블리드 그대로 유지). */
+@media (min-width: 561px) {
+  body {
+    background: var(--shell-backdrop);
+    display: flex;
+    justify-content: center;
+  }
+
+  #app {
+    height: auto;
+  }
+}

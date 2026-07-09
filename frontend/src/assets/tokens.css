@@ -21,6 +21,7 @@
   --border: var(--line);
   --shadow: 0 2px 10px rgba(25, 31, 40, 0.06);
   --shadow-md: 0 8px 24px rgba(25, 31, 40, 0.1);
+  --shell-backdrop: #dee2e8;
 
   color-scheme: light;
 }
@@ -40,6 +41,7 @@
     --danger-wash: #3a1b20;
     --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.45);
+    --shell-backdrop: #090b0f;
     color-scheme: dark;
   }
 }
@@ -56,6 +58,7 @@
   --met-wash: #10352e;
   --warn-wash: #3a2e0e;
   --danger-wash: #3a1b20;
+  --shell-backdrop: #090b0f;
   color-scheme: dark;
 }
 
@@ -71,5 +74,6 @@
   --met-wash: #e6faf4;
   --warn-wash: #fff7e0;
   --danger-wash: #feecee;
+  --shell-backdrop: #dee2e8;
   color-scheme: light;
 }
