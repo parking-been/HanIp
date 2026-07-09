@@ -2,12 +2,8 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { scanBenefits } from '@/api/client'
-import { useProfileStore } from '@/stores/profile'
-import { useCoachingStore } from '@/stores/coaching'
 
 const router = useRouter()
-const profileStore = useProfileStore()
-const coachingStore = useCoachingStore()
 
 const candidates = ref([])
 const loading = ref(true)
@@ -22,10 +18,10 @@ async function loadCandidates() {
   loading.value = true
   errorMessage.value = ''
   try {
-    const data = await scanBenefits(profileStore.profile)
+    const data = await scanBenefits()
     candidates.value = data.candidates
   } catch {
-    errorMessage.value = '혜택을 불러오지 못했어요. FastAPI 서버가 켜져 있는지 확인해 주세요.'
+    errorMessage.value = '혜택을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'
   } finally {
     loading.value = false
   }
@@ -34,8 +30,10 @@ async function loadCandidates() {
 onMounted(loadCandidates)
 
 function openCoaching(candidate) {
-  coachingStore.start(candidate)
-  router.push({ name: 'chat', query: { benefit: candidate.tag_name } })
+  router.push({
+    name: 'chat',
+    query: { benefit: candidate.tag_name, benefit_name: candidate.benefit_name },
+  })
 }
 </script>
 
