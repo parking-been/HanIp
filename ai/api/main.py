@@ -21,6 +21,7 @@ from pydantic import BaseModel
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
+from chat_graph import run_chat_turn  # noqa: E402
 from clarifier import generate_question, parse_answer  # noqa: E402
 from graph_search import build_benefit_report, classify_condition, traverse_graph  # noqa: E402
 from law_retriever import vector_search_law_clauses  # noqa: E402
@@ -117,6 +118,27 @@ class BenefitCandidate(BaseModel):
 
 class ScanResponse(BaseModel):
     candidates: list[BenefitCandidate]
+
+
+class PendingCondition(BaseModel):
+    condition: ConditionResult
+    question: str
+
+
+class ChatMessageRequest(BaseModel):
+    text: Optional[str] = None
+    tag_name: Optional[str] = None
+    profile: dict
+    pending_condition: Optional[PendingCondition] = None
+    pending_report: Optional[dict] = None
+
+
+class ChatMessageResponse(BaseModel):
+    reply_type: str
+    message: Optional[str] = None
+    card: Optional[RecommendationCard] = None
+    pending_condition: Optional[PendingCondition] = None
+    pending_report: Optional[dict] = None
 
 
 # ---------- 엔드포인트 ----------
@@ -221,6 +243,54 @@ def clarify_answer(req: ClarifyAnswerRequest):
         return ClarifyAnswerResponse(value=value, condition=ConditionResult(**updated))
     except Exception as e:
         raise HTTPException(status_code=502, detail=str(e)) from e
+
+
+@app.post("/chat/message", response_model=ChatMessageResponse)
+def chat_message(req: ChatMessageRequest):
+    """
+    plan 11: 혜택 시작(tag_name) / 자유 텍스트(text) / 조건 답변(pending_condition 있음)
+    셋 중 하나로 들어와서 LangGraph 그래프를 1회 실행하고 끝난다 (완전 무상태 — 이 응답의
+    pending_condition/pending_report를 호출한 쪽이 들고 있다가 다음 요청에 그대로
+    돌려줘야 대화가 이어진다).
+    """
+    driver = GraphDatabase.driver(URI, auth=(USER, PASSWORD))
+    try:
+        with driver.session() as session:
+            pending_condition = (
+                {
+                    "condition": req.pending_condition.condition.model_dump(),
+                    "question": req.pending_condition.question,
+                }
+                if req.pending_condition
+                else None
+            )
+            final_state = run_chat_turn(
+                session,
+                text=req.text,
+                tag_name=req.tag_name,
+                profile=req.profile,
+                pending_condition=pending_condition,
+                pending_report=req.pending_report,
+            )
+
+            next_pending_condition = None
+            if final_state.get("pending_condition"):
+                pc = final_state["pending_condition"]
+                next_pending_condition = PendingCondition(
+                    condition=ConditionResult(**pc["condition"]), question=pc["question"]
+                )
+
+            return ChatMessageResponse(
+                reply_type=final_state["reply_type"],
+                message=final_state.get("message"),
+                card=final_state.get("card"),
+                pending_condition=next_pending_condition,
+                pending_report=final_state.get("pending_report"),
+            )
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
+    finally:
+        driver.close()
 
 
 @app.get("/health")
