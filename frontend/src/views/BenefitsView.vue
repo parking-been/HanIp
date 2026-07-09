@@ -35,6 +35,11 @@ function openCoaching(candidate) {
     query: { benefit: candidate.tag_name, benefit_name: candidate.benefit_name },
   })
 }
+
+// tag_name(예: "월세거주자", "의료비공제후보")에서 태그 칩에 쓸 짧은 라벨을 뽑아낸다
+function shortTag(tagName) {
+  return tagName.replace(/후보$/, '')
+}
 </script>
 
 <template>
@@ -56,13 +61,27 @@ function openCoaching(candidate) {
         @click="openCoaching(c)"
       >
         <div class="benefit-top">
+          <span class="benefit-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
+              <path
+                d="M12 7.5V16.5M9.3 14.6C9.3 15.7 10.2 16.5 12 16.5C13.8 16.5 14.7 15.7 14.7 14.6C14.7 12.2 9.3 12.9 9.3 10.4C9.3 9.3 10.2 8.5 12 8.5C13.4 8.5 14.3 9 14.6 9.8"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
           <span class="benefit-name">{{ c.benefit_name }}</span>
           <span class="badge" :class="STATUS_BADGE[c.status].class">
             {{ STATUS_BADGE[c.status].label }}
           </span>
         </div>
         <p class="benefit-summary">{{ c.summary }}</p>
-        <p class="benefit-value">{{ c.benefit_value }}</p>
+        <div class="benefit-bottom">
+          <p class="benefit-value">{{ c.benefit_value }}</p>
+          <span class="tag-chip">#{{ shortTag(c.tag_name) }}</span>
+        </div>
       </button>
     </div>
 
@@ -135,11 +154,23 @@ function openCoaching(candidate) {
 .benefit-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+}
+
+.benefit-icon {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--blue);
+  background: var(--blue-wash);
+  border-radius: 50%;
 }
 
 .benefit-name {
+  flex: 1 1 auto;
   font-size: 15px;
   font-weight: 700;
   color: var(--text);
@@ -179,11 +210,30 @@ function openCoaching(candidate) {
   margin: 0;
 }
 
+.benefit-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
 .benefit-value {
-  font-size: 13px;
-  color: var(--blue);
-  font-weight: 600;
+  font-size: 20px;
+  color: var(--blue-strong);
+  font-weight: 800;
+  letter-spacing: -0.01em;
   margin: 0;
+}
+
+.tag-chip {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--blue-strong);
+  background: var(--blue-wash);
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
 .more-card {
