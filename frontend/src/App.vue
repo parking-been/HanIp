@@ -8,11 +8,11 @@ const route = useRoute()
 
 <template>
   <div class="app-shell">
-    <TopBar :title="route.meta.title" />
+    <TopBar v-if="!route.meta.bare" :title="route.meta.title" />
     <div class="app-outlet">
       <RouterView />
     </div>
-    <BottomNav />
+    <BottomNav v-if="!route.meta.bare" />
   </div>
 </template>
 
