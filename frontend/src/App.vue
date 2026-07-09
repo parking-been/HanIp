@@ -21,6 +21,7 @@ const route = useRoute()
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  width: 100%;
   max-width: 560px;
   margin: 0 auto;
   background: var(--bg);
