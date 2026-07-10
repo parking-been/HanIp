@@ -34,7 +34,7 @@ function startChat() {
       <h2 class="section-title">이런 혜택부터 확인해보세요</h2>
       <div class="category-grid">
         <div v-for="c in CATEGORIES" :key="c.name" class="category-card">
-          <IconBadge shape="square" tone="blue" :size="44" class="category-icon">
+          <IconBadge shape="square" tone="blue" :size="34" class="category-icon">
             <span aria-hidden="true">{{ c.emoji }}</span>
           </IconBadge>
           <div class="category-name">{{ c.name }}</div>
@@ -113,7 +113,7 @@ h1 {
 
 .section-title {
   font-size: var(--font-size-caption);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
   margin: 0 0 14px;
 }
@@ -136,12 +136,12 @@ h1 {
 }
 
 .category-icon {
-  font-size: 21px;
+  font-size: 17px;
 }
 
 .category-name {
   font-size: var(--font-size-body);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .category-desc {

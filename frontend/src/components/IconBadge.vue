@@ -15,7 +15,7 @@ defineProps({
     default: 'blue',
     validator: (v) => ['blue', 'inverse'].includes(v),
   },
-  size: { type: Number, default: 44 },
+  size: { type: Number, default: 36 },
 })
 </script>
 

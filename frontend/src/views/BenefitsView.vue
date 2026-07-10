@@ -63,8 +63,8 @@ function shortTag(tagName) {
         @click="openCoaching(c)"
       >
         <div class="benefit-top">
-          <IconBadge shape="circle" tone="blue" :size="36" class="benefit-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <IconBadge shape="circle" tone="blue" :size="30" class="benefit-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
               <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
               <path
                 d="M12 7.5V16.5M9.3 14.6C9.3 15.7 10.2 16.5 12 16.5C13.8 16.5 14.7 15.7 14.7 14.6C14.7 12.2 9.3 12.9 9.3 10.4C9.3 9.3 10.2 8.5 12 8.5C13.4 8.5 14.3 9 14.6 9.8"
@@ -90,8 +90,8 @@ function shortTag(tagName) {
         <div class="more-title">더 많은 혜택 찾기</div>
         <div class="more-desc">AI도우미에게 상황을 말씀해 주시면 바로 확인해드려요</div>
       </div>
-      <IconBadge shape="circle" tone="inverse" :size="36" class="more-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+      <IconBadge shape="circle" tone="inverse" :size="30" class="more-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
           <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2" />
           <path d="M20 20L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
@@ -172,7 +172,7 @@ function shortTag(tagName) {
 .benefit-name {
   flex: 1 1 auto;
   font-size: var(--font-size-body);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -184,9 +184,9 @@ function shortTag(tagName) {
 }
 
 .benefit-value {
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-caption);
   color: var(--blue-strong);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
   margin: 2px 0 0;
 }
@@ -211,7 +211,7 @@ function shortTag(tagName) {
 
 .more-title {
   font-size: var(--font-size-body);
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 4px;
 }
 

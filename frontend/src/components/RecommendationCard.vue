@@ -50,7 +50,7 @@ defineProps({
 
 .card-title {
   font-size: var(--font-size-body);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border);

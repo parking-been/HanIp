@@ -173,7 +173,7 @@ async function handleSubmit() {
 
 .signup-top h1 {
   font-size: var(--font-size-title);
-  font-weight: 700;
+  font-weight: 600;
   margin: 0;
 }
 

@@ -27,9 +27,9 @@
      sm: 인풋/보조 컨트롤/작은 내부 박스, md: 사각 아이콘뱃지·목록형 버튼,
      lg: 카드(추천 카드, 혜택 카드, 홈 카테고리 카드 등). pill(999px)은 정사각형
      요소에 쓰면 완전한 원이 되므로 원형 아이콘뱃지에도 그대로 재사용한다. */
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
 
   /* Elevation — 카드/인풋/말풍선처럼 배경 위에 "떠 있는" 표면은 하나의
