@@ -23,7 +23,7 @@ api.interceptors.request.use((config) => {
 // 성공: Api<T> 래퍼는 camelCase({resultCode, resultMessage, data}) — data만 꺼내서 반환.
 //       (개별 DTO 안쪽 필드는 snake_case지만 래퍼 자체는 camelCase라 result_code로 읽으면 안 됨)
 // 실패: HTTP status로 분기
-//   - 401 + /api/auth/login: 로그인 자체 실패 → 그대로 throw (폼이 에러 문구 표시)
+//   - 401 + /api/auth/google: Google 로그인 자체 실패(ID Token 검증 실패) → 그대로 throw (화면이 에러 문구 표시)
 //   - 401/403 + 그 외: 세션 만료/토큰 무효 → 로그아웃 후 로그인 화면으로 리다이렉트
 //   - 그 외(409 포함): 그대로 throw, 호출부가 처리
 //
@@ -40,7 +40,7 @@ api.interceptors.response.use(
     const status = error.response?.status
     const url = error.config?.url ?? ''
 
-    if ((status === 401 || status === 403) && !url.includes('/api/auth/login')) {
+    if ((status === 401 || status === 403) && !url.includes('/api/auth/google')) {
       const authStore = useAuthStore()
       authStore.logout()
       router.push({ name: 'login', query: { expired: '1' } })
@@ -50,12 +50,8 @@ api.interceptors.response.use(
   },
 )
 
-export function login(email, password) {
-  return api.post('/api/auth/login', { email, password })
-}
-
-export function signup(payload) {
-  return api.post('/api/users/signup', payload)
+export function googleLogin(idToken) {
+  return api.post('/api/auth/google', { id_token: idToken })
 }
 
 export function scanBenefits() {
