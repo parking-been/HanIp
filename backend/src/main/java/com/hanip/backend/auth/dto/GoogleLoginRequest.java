@@ -1,6 +1,5 @@
 package com.hanip.backend.auth.dto;
 
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,12 +13,8 @@ import tools.jackson.databind.annotation.JsonNaming;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-public class LoginRequest {
+public class GoogleLoginRequest {
 
     @NotBlank
-    @Email
-    private String email;
-
-    @NotBlank
-    private String password;
+    private String idToken;
 }

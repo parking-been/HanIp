@@ -4,7 +4,8 @@ import com.hanip.backend.global.exception.ErrorCode;
 import org.springframework.http.HttpStatus;
 
 public enum AuthErrorCode implements ErrorCode {
-    INVALID_CREDENTIALS("INVALID_CREDENTIALS", "이메일 또는 비밀번호가 올바르지 않습니다.", HttpStatus.UNAUTHORIZED);
+    INVALID_CREDENTIALS("INVALID_CREDENTIALS", "인증 정보가 유효하지 않습니다.", HttpStatus.UNAUTHORIZED),
+    INVALID_GOOGLE_TOKEN("INVALID_GOOGLE_TOKEN", "유효하지 않은 Google 인증입니다.", HttpStatus.UNAUTHORIZED);
 
     private final String code;
     private final String message;

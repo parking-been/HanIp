@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: backend
   datasource:
@@ -17,7 +19,9 @@ app:
 fastapi:
   base-url: http://localhost:8000
 
-# 로컬 개발 전용 시크릿 — 실서비스 배포 전 환경변수로 교체 필요
 jwt:
-  secret: LVQSFNBEfFdQ42o5m3PP7cS_RVaHHvq8eIbP01EGV9W__wHVawXPqUIPirdQFXYpp8QWUwZpXMZ_fbdkCnJQ2w
-  expiration: 86400000
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION:86400000}
+
+google:
+  client-id: ${GOOGLE_CLIENT_ID}
