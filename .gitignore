@@ -9,3 +9,5 @@ Neo4j-*.txt
 .DS_Store
 Thumbs.db
 logs/
+.tokensave
+AGENTS.md
