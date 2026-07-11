@@ -16,10 +16,15 @@ import org.hibernate.annotations.SoftDelete;
  * "user"는 H2/PostgreSQL 둘 다 예약어라 테이블명은 "users"로 둔다.
  * 연말정산 프로필 필드(age~monthlyRent)는 ai/data/user_profile.json,
  * frontend/src/stores/profile.js와 필드 의미를 맞춘 것 (plan 10 user 도메인 스펙).
+ * Google GSI 로그인 단일 체제로 전환(plan 17) — passwordHash 제거,
+ * providerId(Google `sub` 클레임)를 find-or-create 매칭 키로 추가.
  */
 @Getter
 @Entity
-@Table(name = "users", uniqueConstraints = @UniqueConstraint(name = "uk_user_email", columnNames = "email"))
+@Table(name = "users", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_user_email", columnNames = "email"),
+        @UniqueConstraint(name = "uk_user_provider_id", columnNames = "provider_id")
+})
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @SoftDelete
 public class User {
@@ -29,10 +34,10 @@ public class User {
     private Long id;
 
     @Column(nullable = false)
-    private String email;
+    private String providerId;
 
     @Column(nullable = false)
-    private String passwordHash;
+    private String email;
 
     @Column(nullable = false)
     private String name;
@@ -49,22 +54,13 @@ public class User {
 
     private Long monthlyRent;
 
-    private User(String email, String passwordHash, String name, Integer age, String incomeType,
-                  Long salary, String housingType, Boolean ownsHouse, Long monthlyRent) {
+    private User(String providerId, String email, String name) {
+        this.providerId = providerId;
         this.email = email;
-        this.passwordHash = passwordHash;
         this.name = name;
-        this.age = age;
-        this.incomeType = incomeType;
-        this.salary = salary;
-        this.housingType = housingType;
-        this.ownsHouse = ownsHouse;
-        this.monthlyRent = monthlyRent;
     }
 
-    public static User create(String email, String passwordHash, String name, Integer age,
-                               String incomeType, Long salary, String housingType,
-                               Boolean ownsHouse, Long monthlyRent) {
-        return new User(email, passwordHash, name, age, incomeType, salary, housingType, ownsHouse, monthlyRent);
+    public static User createFromGoogle(String providerId, String email, String name) {
+        return new User(providerId, email, name);
     }
 }
