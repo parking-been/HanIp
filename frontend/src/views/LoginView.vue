@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import logo from '@/assets/icons/hanIp-logo2.png'
@@ -8,32 +8,74 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 
-const email = ref('')
-const password = ref('')
-const submitting = ref(false)
 const errorMessage = ref('')
-
-const canSubmit = computed(() => email.value.trim() !== '' && password.value.trim() !== '')
+const googleButtonHost = ref(null)
 
 const noticeMessage = computed(() => {
   if (route.query.expired) return '세션이 만료됐어요. 다시 로그인해 주세요.'
-  if (route.query.signup === 'success') return '회원가입이 완료됐어요. 로그인해 주세요.'
   return ''
 })
 
-async function handleSubmit() {
-  if (!canSubmit.value || submitting.value) return
-  submitting.value = true
+let pollTimer = null
+let resizeTimer = null
+
+async function handleCredentialResponse(response) {
   errorMessage.value = ''
   try {
-    await authStore.login(email.value.trim(), password.value)
+    // isNewUser는 현재 라우팅에 쓰지 않는다 — 신규/기존 사용자 모두 '/'로 이동
+    // (온보딩 화면 .claude/plan/18은 아직 없어서 이번 범위 밖).
+    await authStore.loginWithGoogle(response.credential)
     router.push('/')
   } catch {
-    errorMessage.value = '이메일 또는 비밀번호가 올바르지 않습니다.'
-  } finally {
-    submitting.value = false
+    errorMessage.value = 'Google 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.'
   }
 }
+
+function renderGoogleButton() {
+  if (!window.google?.accounts?.id || !googleButtonHost.value) return false
+
+  window.google.accounts.id.initialize({
+    client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+    callback: handleCredentialResponse,
+  })
+
+  googleButtonHost.value.innerHTML = ''
+  window.google.accounts.id.renderButton(googleButtonHost.value, {
+    type: 'standard',
+    theme: 'filled_blue',
+    size: 'large',
+    shape: 'pill',
+    text: 'continue_with',
+    logo_alignment: 'left',
+    locale: 'ko',
+    width: Math.min(400, Math.max(200, googleButtonHost.value.clientWidth || 336)),
+  })
+  return true
+}
+
+function handleResize() {
+  window.clearTimeout(resizeTimer)
+  resizeTimer = window.setTimeout(renderGoogleButton, 150)
+}
+
+onMounted(async () => {
+  await nextTick()
+  if (!renderGoogleButton()) {
+    pollTimer = window.setInterval(() => {
+      if (renderGoogleButton()) {
+        window.clearInterval(pollTimer)
+        pollTimer = null
+      }
+    }, 200)
+  }
+  window.addEventListener('resize', handleResize)
+})
+
+onBeforeUnmount(() => {
+  if (pollTimer) window.clearInterval(pollTimer)
+  window.clearTimeout(resizeTimer)
+  window.removeEventListener('resize', handleResize)
+})
 </script>
 
 <template>
@@ -47,28 +89,13 @@ async function handleSubmit() {
       </p>
     </div>
 
-    <form class="login-form" @submit.prevent="handleSubmit">
+    <div class="login-action">
       <p v-if="noticeMessage" class="notice">{{ noticeMessage }}</p>
 
-      <input v-model="email" type="email" placeholder="이메일" autocomplete="email" />
-      <input
-        v-model="password"
-        type="password"
-        placeholder="비밀번호"
-        autocomplete="current-password"
-      />
+      <div ref="googleButtonHost" class="google-button-host"></div>
 
       <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-
-      <button class="submit" type="submit" :disabled="!canSubmit || submitting">
-        {{ submitting ? '로그인 중...' : '로그인' }}
-      </button>
-
-      <p class="signup-link">
-        계정이 없으신가요?
-        <RouterLink :to="{ name: 'signup' }">회원가입</RouterLink>
-      </p>
-    </form>
+    </div>
   </div>
 </template>
 
@@ -108,31 +135,10 @@ h1 {
   margin: 0;
 }
 
-.login-form {
+.login-action {
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.login-form input {
-  appearance: none;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-family: inherit;
-  font-size: var(--font-size-body);
-  padding: 15px 16px;
-  outline: none;
-  transition: border-color 120ms ease;
-}
-
-.login-form input::placeholder {
-  color: var(--text-muted);
-}
-
-.login-form input:focus-visible {
-  border-color: var(--blue);
 }
 
 .notice {
@@ -144,47 +150,19 @@ h1 {
   margin: 0;
 }
 
+.google-button-host {
+  display: flex;
+  justify-content: center;
+  /* GSI가 렌더링하는 iframe 버튼은 자체 높이(약 40px)를 가지므로, 기존
+     .submit 버튼과 비슷한 존재감을 주기 위해 최소 높이를 맞춰 세로 중앙 정렬한다. */
+  min-height: 48px;
+  align-items: center;
+}
+
 .error {
   font-size: var(--font-size-caption);
   color: var(--danger);
   margin: 0;
-}
-
-.submit {
-  appearance: none;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: var(--blue);
-  color: #fff;
-  font-family: inherit;
-  font-size: var(--font-size-title);
-  font-weight: 700;
-  padding: 16px;
-  cursor: pointer;
-  margin-top: 8px;
-  transition: background-color 120ms ease;
-}
-
-.submit:hover:not(:disabled) {
-  background: var(--blue-strong);
-}
-
-.submit:disabled {
-  background: var(--border);
-  color: var(--text-muted);
-  cursor: not-allowed;
-}
-
-.signup-link {
   text-align: center;
-  font-size: var(--font-size-caption);
-  color: var(--text-muted);
-  margin: 4px 0 0;
-}
-
-.signup-link a {
-  color: var(--blue);
-  font-weight: 600;
-  text-decoration: none;
 }
 </style>
