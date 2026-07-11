@@ -17,15 +17,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
  * Naengu 버전을 단순화 — ApiException, MethodArgumentNotValidException,
- * DataIntegrityViolationException(uk_user_email 하나만), Exception(fallback)만 유지.
- * (plan 10 global 도메인 스펙)
+ * DataIntegrityViolationException, Exception(fallback)만 유지.
+ * (plan 10 global 도메인 스펙, plan 17로 uk_user_provider_id 추가)
  */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Map<String, ErrorCode> CONSTRAINT_ERROR_CODES = Map.of(
-            "uk_user_email", UserErrorCode.EMAIL_DUPLICATE
+            "uk_user_provider_id", UserErrorCode.PROVIDER_ID_DUPLICATE
     );
 
     @ExceptionHandler(ApiException.class)

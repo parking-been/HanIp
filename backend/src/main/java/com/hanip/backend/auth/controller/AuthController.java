@@ -1,6 +1,6 @@
 package com.hanip.backend.auth.controller;
 
-import com.hanip.backend.auth.dto.LoginRequest;
+import com.hanip.backend.auth.dto.GoogleLoginRequest;
 import com.hanip.backend.auth.dto.LoginResponse;
 import com.hanip.backend.auth.service.AuthService;
 import com.hanip.backend.global.api.Api;
@@ -19,9 +19,9 @@ public class AuthController {
 
     private final AuthService authService;
 
-    @PostMapping("/login")
-    public ResponseEntity<Api<LoginResponse>> login(@Valid @RequestBody LoginRequest request) {
-        String token = authService.login(request.getEmail(), request.getPassword());
-        return ResponseEntity.ok(Api.success(new LoginResponse(token)));
+    @PostMapping("/google")
+    public ResponseEntity<Api<LoginResponse>> loginWithGoogle(@Valid @RequestBody GoogleLoginRequest request) {
+        LoginResponse response = authService.loginWithGoogle(request.getIdToken());
+        return ResponseEntity.ok(Api.success(response));
     }
 }
