@@ -1,3 +1,23 @@
 spring:
   application:
     name: backend
+  datasource:
+    url: jdbc:h2:file:./data/hanip
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+  h2:
+    console:
+      enabled: true
+
+app:
+  frontend-url: http://localhost:5173
+
+fastapi:
+  base-url: http://localhost:8000
+
+# 로컬 개발 전용 시크릿 — 실서비스 배포 전 환경변수로 교체 필요
+jwt:
+  secret: LVQSFNBEfFdQ42o5m3PP7cS_RVaHHvq8eIbP01EGV9W__wHVawXPqUIPirdQFXYpp8QWUwZpXMZ_fbdkCnJQ2w
+  expiration: 86400000

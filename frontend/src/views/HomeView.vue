@@ -1,5 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router'
+import IconBadge from '@/components/IconBadge.vue'
 
 const router = useRouter()
 
@@ -16,7 +17,7 @@ function startChat() {
 
 <template>
   <div class="home">
-    <div class="home-content">
+    <div class="hero">
       <h1>
         연말정산 혜택,<br />
         대화 한 번이면 충분해요
@@ -25,38 +26,41 @@ function startChat() {
         상황을 말씀해 주시면 조건을 하나씩 확인해서<br />
         받을 수 있는 혜택과 이유를 알려드려요.
       </p>
-
-      <div class="category-list">
-        <div v-for="c in CATEGORIES" :key="c.name" class="category-card">
-          <span class="category-emoji" aria-hidden="true">{{ c.emoji }}</span>
-          <div class="category-text">
-            <div class="category-name">{{ c.name }}</div>
-            <div class="category-desc">{{ c.desc }}</div>
-          </div>
-        </div>
-      </div>
+      <button class="cta" type="button" @click="startChat">대화 시작하기</button>
+      <p class="hero-hint">아직 계정이 없어도 바로 시작할 수 있어요</p>
     </div>
 
-    <div class="home-footer">
-      <button class="cta" type="button" @click="startChat">대화 시작하기</button>
-      <p class="footer-hint">아직 계정이 없어도 바로 시작할 수 있어요</p>
+    <div class="home-body">
+      <h2 class="section-title">이런 혜택부터 확인해보세요</h2>
+      <div class="category-grid">
+        <div v-for="c in CATEGORIES" :key="c.name" class="category-card">
+          <IconBadge shape="square" tone="blue" :size="34" class="category-icon">
+            <span aria-hidden="true">{{ c.emoji }}</span>
+          </IconBadge>
+          <div class="category-name">{{ c.name }}</div>
+          <div class="category-desc">{{ c.desc }}</div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
 .home {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
   height: 100%;
   overflow-y: auto;
-  padding: 40px 28px 28px;
   background: var(--bg);
 }
 
+.hero {
+  padding: 40px var(--page-padding-x) 32px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-strong));
+  border-radius: 0 0 28px 28px;
+  color: #fff;
+}
+
 h1 {
-  font-size: 30px;
+  font-size: var(--font-size-hero);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.35;
@@ -65,74 +69,26 @@ h1 {
 }
 
 .lede {
-  font-size: 16px;
-  color: var(--text-muted);
+  font-size: var(--font-size-body);
+  color: rgba(255, 255, 255, 0.85);
   line-height: 1.6;
-  margin: 0 0 36px;
-}
-
-.category-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.category-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px;
-  background: var(--surface);
-  border-radius: 16px;
-}
-
-.category-emoji {
-  flex: 0 0 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  background: var(--bg);
-  border-radius: 12px;
-}
-
-.category-name {
-  font-size: 15px;
-  font-weight: 600;
-  margin-bottom: 2px;
-}
-
-.category-desc {
-  font-size: 13px;
-  color: var(--text-muted);
-  line-height: 1.4;
-}
-
-.home-footer {
-  flex: 0 0 auto;
-  padding-top: 24px;
+  margin: 0 0 28px;
 }
 
 .cta {
   width: 100%;
   appearance: none;
   border: none;
-  border-radius: 14px;
-  background: var(--blue);
-  color: #fff;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--blue-strong);
   font-family: inherit;
-  font-size: 16px;
+  font-size: var(--font-size-title);
   font-weight: 700;
-  padding: 17px;
+  padding: 16px;
   cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    transform 60ms ease;
-}
-
-.cta:hover {
-  background: var(--blue-strong);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  transition: transform 60ms ease;
 }
 
 .cta:active {
@@ -140,23 +96,66 @@ h1 {
 }
 
 .cta:focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
-.footer-hint {
+.hero-hint {
   text-align: center;
-  font-size: 12.5px;
-  color: var(--text-muted);
+  font-size: var(--font-size-caption);
+  color: rgba(255, 255, 255, 0.75);
   margin: 12px 0 0;
 }
 
+.home-body {
+  padding: 28px var(--page-padding-x) 32px;
+}
+
+.section-title {
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: 0 0 14px;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.category-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 14px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+}
+
+.category-icon {
+  font-size: 17px;
+}
+
+.category-name {
+  font-size: var(--font-size-body);
+  font-weight: 600;
+}
+
+.category-desc {
+  font-size: var(--font-size-caption);
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
 @media (max-width: 400px) {
-  .home {
-    padding: 40px 20px 20px;
+  .hero {
+    padding-top: 36px;
+    padding-bottom: 28px;
   }
-  h1 {
-    font-size: 26px;
+  .home-body {
+    padding-top: 24px;
+    padding-bottom: 28px;
   }
 }
 </style>

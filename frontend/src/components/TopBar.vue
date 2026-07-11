@@ -57,8 +57,8 @@ defineProps({
 }
 
 .title {
-  font-size: 17px;
-  font-weight: 700;
+  font-size: var(--font-size-title);
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
@@ -72,7 +72,7 @@ defineProps({
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .bell:hover {

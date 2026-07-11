@@ -28,9 +28,8 @@ function submit() {
   display: flex;
   gap: 8px;
   align-items: center;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  background: var(--surface);
+  border-radius: var(--radius-pill);
   padding: 6px 6px 6px 18px;
 }
 
@@ -39,7 +38,7 @@ function submit() {
   border: none;
   background: transparent;
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   color: var(--text);
   outline: none;
 }
@@ -51,7 +50,7 @@ function submit() {
 .send-btn {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   border: none;
   background: var(--blue);
   color: #fff;

@@ -26,20 +26,19 @@ defineProps({
 .bubble {
   max-width: 78%;
   padding: 12px 16px;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   line-height: 1.5;
 }
 
 .bubble.user {
   background: var(--blue);
   color: #fff;
-  border-radius: 18px 18px 4px 18px;
+  border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg);
 }
 
 .bubble.assistant {
   background: var(--bg);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 18px 18px 18px 4px;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
 }
 </style>

@@ -21,6 +21,16 @@
   --border: var(--line);
   --shadow: 0 2px 10px rgba(25, 31, 40, 0.06);
   --shadow-md: 0 8px 24px rgba(25, 31, 40, 0.1);
+  --shell-backdrop: #dee2e8;
+
+  /* Radius 스케일 — sm: 인풋/작은 버튼/칩, md: 사각 아이콘뱃지처럼 작은
+     정사각형 요소, lg: 화면을 구성하는 큰 표면(리스트 컨테이너, 카드, 말풍선,
+     히어로 패널). pill(999px)은 정사각형 요소에 쓰면 완전한 원이 되므로
+     원형 아이콘뱃지·FAB·인풋바에도 그대로 재사용한다. */
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
 
   color-scheme: light;
 }
@@ -40,6 +50,7 @@
     --danger-wash: #3a1b20;
     --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.45);
+    --shell-backdrop: #090b0f;
     color-scheme: dark;
   }
 }
@@ -56,6 +67,7 @@
   --met-wash: #10352e;
   --warn-wash: #3a2e0e;
   --danger-wash: #3a1b20;
+  --shell-backdrop: #090b0f;
   color-scheme: dark;
 }
 
@@ -71,5 +83,6 @@
   --met-wash: #e6faf4;
   --warn-wash: #fff7e0;
   --danger-wash: #feecee;
+  --shell-backdrop: #dee2e8;
   color-scheme: light;
 }

@@ -1,28 +1,30 @@
 <script setup>
-import { nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import ChatBubble from '@/components/ChatBubble.vue'
 import ChatInput from '@/components/ChatInput.vue'
 import RecommendationCard from '@/components/RecommendationCard.vue'
-import { clarifyAnswer, clarifyQuestion, recommend } from '@/api/client'
-import { useProfileStore } from '@/stores/profile'
-import { useCoachingStore } from '@/stores/coaching'
+import { sendMessage, startChat } from '@/api/client'
 
-// 후보 카드(BenefitsView)에서 넘어왔을 때, /recommend 호출용 텍스트로 쓸 대표 문장.
-// tag_extractor eval set의 happy_path 케이스와 동일 - 태그 추출이 안정적으로 되는 문장.
-const CANONICAL_TEXT = {
-  월세거주자: '월세 살아',
-  의료비공제후보: '안경 샀어요',
-  근로소득자: '신용카드 많이 썼어요',
-}
+// 조건을 하나씩 순회하며 물어보던 로직은 이제 서버(ChatOrchestrationService +
+// chat_graph.py)에 있다 — 프론트는 메시지를 보내고 응답을 그리기만 한다
+// (.claude/plan/14-frontend-spring-migration.md §6).
+
+const EXAMPLE_QUESTIONS = [
+  '월세 세액공제 받을 수 있어요?',
+  '의료비 공제 조건이 뭐예요?',
+  '신용카드 소득공제는 얼마나 돼요?',
+]
 
 const route = useRoute()
-const profileStore = useProfileStore()
-const coachingStore = useCoachingStore()
 
 const messages = ref([])
 const scrollEl = ref(null)
+const sending = ref(false)
 let nextId = 1
+
+// benefit 쿼리로 진입했거나 이미 대화가 시작됐으면 온보딩을 보여주지 않는다
+const showOnboarding = computed(() => !route.query.benefit && messages.value.length === 0)
 
 function pushMessage(msg) {
   messages.value.push({ id: nextId++, ...msg })
@@ -35,104 +37,51 @@ function scrollToBottom() {
   })
 }
 
-// 코칭 루프 중엔 ChatInput의 다음 입력을 "질문에 대한 답"으로 가로채기 위한 대기용 resolver.
-const pendingResolve = ref(null)
-
-function waitForUserAnswer() {
-  return new Promise((resolve) => {
-    pendingResolve.value = resolve
-  })
-}
-
-async function runCoaching(candidate) {
-  pushMessage({
-    type: 'bubble',
-    role: 'assistant',
-    content: `${candidate.benefit_name} 조건을 몇 가지 확인해볼게요.`,
-  })
-
-  const unresolved = candidate.conditions.filter((c) => c.status === '미확인')
-
-  for (const condition of unresolved) {
-    const { question } = await clarifyQuestion(condition)
-    pushMessage({ type: 'bubble', role: 'assistant', content: question })
-
-    const answerText = await waitForUserAnswer()
-    pushMessage({ type: 'bubble', role: 'user', content: answerText })
-
-    const { value } = await clarifyAnswer({
-      condition,
-      question,
-      answerText,
-      profile: profileStore.profile,
-    })
-
-    if (value === null) {
-      pushMessage({
-        type: 'bubble',
-        role: 'assistant',
-        content: '그 답변으로는 확인이 어려워서 이 조건은 나중에 다시 확인할게요.',
-      })
-      continue
-    }
-    profileStore.updateField(condition.check_field, value)
-  }
-
-  const text = CANONICAL_TEXT[candidate.tag_name]
-  const result = await recommend(text, profileStore.profile)
-  const rec = result.recommendations?.[0]
-
-  if (rec) {
-    pushMessage({
-      type: 'card',
-      benefitName: rec.benefit_name,
-      summary: rec.card.reason,
-      conditions: rec.conditions,
-      legalBasis: rec.laws.join(', '),
-    })
+function renderReply(res) {
+  if (res.reply_type === 'card') {
+    pushMessage({ type: 'card', card: res.card, benefitName: route.query.benefit_name })
   } else {
-    pushMessage({
-      type: 'bubble',
-      role: 'assistant',
-      content: '결과를 만드는 데 문제가 있었어요. 다시 시도해 주세요.',
-    })
+    pushMessage({ type: 'bubble', role: 'assistant', content: res.message })
   }
-
-  coachingStore.clear()
 }
 
-function startFreeChatMock() {
-  pushMessage({ type: 'bubble', role: 'user', content: '월세 살아' })
+function pushErrorBubble() {
   pushMessage({
     type: 'bubble',
     role: 'assistant',
-    content: '집 크기가 85제곱미터 이하인가요, 아니면 기준시가가 4억원 이하인가요?',
+    content: '메시지를 처리하지 못했어요. 잠시 후 다시 시도해 주세요.',
   })
 }
 
-function handleSend(text) {
-  if (pendingResolve.value) {
-    const resolve = pendingResolve.value
-    pendingResolve.value = null
-    resolve(text)
-    return
+async function startFromTag(tagName) {
+  sending.value = true
+  try {
+    const res = await startChat(tagName)
+    renderReply(res)
+  } catch {
+    pushErrorBubble()
+  } finally {
+    sending.value = false
   }
+}
 
+async function handleSend(text) {
   pushMessage({ type: 'bubble', role: 'user', content: text })
-  // TODO(backend 연동): 자유 채팅은 Spring /api/chat/message 붙으면 교체
-  pushMessage({
-    type: 'bubble',
-    role: 'assistant',
-    content: '아직 자유 채팅은 백엔드 연동 전이라 예시 응답이에요. 절세추천 탭에서 후보를 골라보세요.',
-  })
+  sending.value = true
+  try {
+    // 질문에 대한 답이든 자유 텍스트든 구분 없이 동일 호출 — 분기는 서버가 처리
+    const res = await sendMessage(text)
+    renderReply(res)
+  } catch {
+    pushErrorBubble()
+  } finally {
+    sending.value = false
+  }
 }
 
 onMounted(() => {
-  const candidate = coachingStore.candidate
-  if (route.query.benefit && candidate && candidate.tag_name === route.query.benefit) {
-    runCoaching(candidate)
-  } else {
-    startFreeChatMock()
+  if (route.query.benefit) {
+    startFromTag(route.query.benefit)
   }
 })
 </script>
@@ -140,14 +89,43 @@ onMounted(() => {
 <template>
   <div class="chat-view">
     <div ref="scrollEl" class="chat-scroll">
+      <div v-if="showOnboarding" class="onboarding">
+        <ChatBubble
+          role="assistant"
+          content="안녕하세요! 세금·복지 관련 궁금한 점을 무엇이든 물어보세요."
+        />
+        <div class="example-chips">
+          <button
+            v-for="q in EXAMPLE_QUESTIONS"
+            :key="q"
+            type="button"
+            class="example-chip"
+            @click="handleSend(q)"
+          >
+            <span>{{ q }}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M9 6L15 12L9 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
       <template v-for="m in messages" :key="m.id">
         <ChatBubble v-if="m.type === 'bubble'" :role="m.role" :content="m.content" />
         <div v-else class="bubble-row">
           <RecommendationCard
             :benefit-name="m.benefitName"
-            :summary="m.summary"
-            :conditions="m.conditions"
-            :legal-basis="m.legalBasis"
+            :reason="m.card.reason"
+            :met-summary="m.card.met_summary"
+            :unresolved-summary="m.card.unresolved_summary"
+            :next-action="m.card.next_action"
+            :legal-basis="m.card.legal_basis"
           />
         </div>
       </template>
@@ -173,16 +151,56 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 20px;
+  padding: 20px var(--page-padding-x);
 }
 
 .bubble-row {
   display: flex;
 }
 
+.onboarding {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.example-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 4px;
+}
+
+.example-chip {
+  appearance: none;
+  border: none;
+  background: var(--bg);
+  color: var(--text);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  text-align: left;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.example-chip:hover {
+  color: var(--blue);
+}
+
+.example-chip svg {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+}
+
 .chat-input-wrap {
   flex: 0 0 auto;
-  padding: 12px 16px;
+  padding: 12px var(--page-padding-x);
   background: var(--bg);
   border-top: 1px solid var(--border);
 }

@@ -8,3 +8,4 @@ Neo4j-*.txt
 .idea/
 .DS_Store
 Thumbs.db
+logs/

@@ -60,7 +60,7 @@ const TABS = [
   color: var(--text-muted);
   font-family: inherit;
   cursor: pointer;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   width: 100%;
 }
 
@@ -81,7 +81,7 @@ const TABS = [
 .nav-item.is-primary .nav-icon {
   width: 48px;
   height: 48px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--blue);
   display: flex;
   align-items: center;
