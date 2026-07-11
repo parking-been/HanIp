@@ -36,20 +36,20 @@ defineProps({
 </template>
 
 <style scoped>
+/* 채팅 배경(--surface)과 대비되는 배경색만으로 "떠 있는 카드"임을
+   드러낸다 — 테두리·그림자는 쓰지 않는다(ChatBubble도 동일 원칙). */
 .card {
   background: var(--bg);
-  border: var(--elevation-border);
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
   padding: 18px 18px 14px;
-  max-width: 82%;
-  box-shadow: var(--elevation-shadow);
+  max-width: 84%;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .card-title {
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-title);
   font-weight: 600;
   color: var(--text);
   padding-bottom: 10px;
@@ -57,7 +57,7 @@ defineProps({
 }
 
 .card-reason {
-  font-size: var(--font-size-caption);
+  font-size: var(--font-size-body);
   color: var(--text);
   line-height: 1.55;
   margin: 0;
@@ -69,9 +69,14 @@ defineProps({
   gap: 10px;
 }
 
+.card-row :deep(.status) {
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+
 .row-text {
   flex: 1 1 auto;
-  font-size: var(--font-size-caption);
+  font-size: var(--font-size-body);
   color: var(--text);
   line-height: 1.55;
   margin: 0;
@@ -91,7 +96,7 @@ defineProps({
 .card-footer {
   padding-top: 12px;
   border-top: 1px solid var(--border);
-  font-size: var(--font-size-micro);
+  font-size: var(--font-size-caption);
   color: var(--text-muted);
 }
 </style>

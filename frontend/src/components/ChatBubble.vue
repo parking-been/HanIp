@@ -39,8 +39,6 @@ defineProps({
 .bubble.assistant {
   background: var(--bg);
   color: var(--text);
-  border: var(--elevation-border);
-  box-shadow: var(--elevation-shadow);
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
 }
 </style>

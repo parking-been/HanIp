@@ -28,9 +28,7 @@ function submit() {
   display: flex;
   gap: 8px;
   align-items: center;
-  background: var(--bg);
-  border: var(--elevation-border);
-  box-shadow: var(--elevation-shadow);
+  background: var(--surface);
   border-radius: var(--radius-pill);
   padding: 6px 6px 6px 18px;
 }

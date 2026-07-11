@@ -116,15 +116,14 @@ h1 {
 
 .login-form input {
   appearance: none;
-  border: var(--elevation-border);
+  border: 1.5px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
   font-family: inherit;
   font-size: var(--font-size-body);
   padding: 15px 16px;
   outline: none;
-  box-shadow: var(--elevation-shadow);
   transition: border-color 120ms ease;
 }
 
@@ -133,7 +132,7 @@ h1 {
 }
 
 .login-form input:focus-visible {
-  border: 1px solid var(--blue);
+  border-color: var(--blue);
 }
 
 .notice {
@@ -158,7 +157,7 @@ h1 {
   background: var(--blue);
   color: #fff;
   font-family: inherit;
-  font-size: var(--font-size-button);
+  font-size: var(--font-size-title);
   font-weight: 700;
   padding: 16px;
   cursor: pointer;

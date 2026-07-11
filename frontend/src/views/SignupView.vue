@@ -204,20 +204,19 @@ async function handleSubmit() {
 .field input[type='password'],
 .field input[type='number'] {
   appearance: none;
-  border: var(--elevation-border);
+  border: 1.5px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
   font-family: inherit;
   font-size: var(--font-size-body);
   padding: 13px 14px;
   outline: none;
-  box-shadow: var(--elevation-shadow);
   transition: border-color 120ms ease;
 }
 
 .field input:focus-visible {
-  border: 1px solid var(--blue);
+  border-color: var(--blue);
 }
 
 .divider {
@@ -239,7 +238,7 @@ async function handleSubmit() {
 }
 
 .divider-hint {
-  font-size: var(--font-size-micro);
+  font-size: var(--font-size-caption);
   color: var(--text-muted);
   margin: -8px 0 0;
 }
@@ -275,7 +274,7 @@ async function handleSubmit() {
   background: var(--blue);
   color: #fff;
   font-family: inherit;
-  font-size: var(--font-size-button);
+  font-size: var(--font-size-title);
   font-weight: 700;
   padding: 16px;
   cursor: pointer;

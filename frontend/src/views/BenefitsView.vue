@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { scanBenefits } from '@/api/client'
-import PillBadge from '@/components/PillBadge.vue'
+import StatusChip from '@/components/StatusChip.vue'
 import IconBadge from '@/components/IconBadge.vue'
 
 const router = useRouter()
@@ -11,9 +11,11 @@ const candidates = ref([])
 const loading = ref(true)
 const errorMessage = ref('')
 
-const STATUS_BADGE = {
-  '신청 가능': { label: '지금 신청 가능', tone: 'met' },
-  '확인 필요': { label: '확인 필요', tone: 'warn' },
+// BenefitsView 행에서 상태를 나타내는 유일한 신호 — StatusChip(점 + 텍스트)에
+// 얹을 상태색과 문맥에 맞는 라벨. 배경 pill이나 태그 칩은 더 이상 쓰지 않는다.
+const STATUS_MAP = {
+  '신청 가능': { tone: 'met', label: '지금 신청 가능' },
+  '확인 필요': { tone: 'unknown', label: '확인 필요' },
 }
 
 async function loadCandidates() {
@@ -37,11 +39,6 @@ function openCoaching(candidate) {
     query: { benefit: candidate.tag_name, benefit_name: candidate.benefit_name },
   })
 }
-
-// tag_name(예: "월세거주자", "의료비공제후보")에서 태그 칩에 쓸 짧은 라벨을 뽑아낸다
-function shortTag(tagName) {
-  return tagName.replace(/후보$/, '')
-}
 </script>
 
 <template>
@@ -54,34 +51,24 @@ function shortTag(tagName) {
       지금 조건에 맞는 혜택이 없어요.
     </p>
 
+    <!-- 행마다 각자 카드(테두리·그림자)를 두지 않고, 하나의 평평한 리스트
+         표면 위에서 헤어라인 구분선으로만 나눈다 — 은행 앱 거래내역/설정
+         목록처럼, 반복되는 항목은 개별 박스가 아니라 하나의 목록으로 읽혀야
+         한다는 원칙(리디자인 근거는 CLAUDE.md 참고). -->
     <div v-else class="benefit-list">
       <button
         v-for="c in candidates"
         :key="c.tag_name"
         type="button"
-        class="benefit-card"
+        class="benefit-row"
         @click="openCoaching(c)"
       >
-        <div class="benefit-top">
-          <IconBadge shape="circle" tone="blue" :size="30" class="benefit-icon">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
-              <path
-                d="M12 7.5V16.5M9.3 14.6C9.3 15.7 10.2 16.5 12 16.5C13.8 16.5 14.7 15.7 14.7 14.6C14.7 12.2 9.3 12.9 9.3 10.4C9.3 9.3 10.2 8.5 12 8.5C13.4 8.5 14.3 9 14.6 9.8"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-              />
-            </svg>
-          </IconBadge>
+        <div class="row-top">
           <span class="benefit-name">{{ c.benefit_name }}</span>
-          <PillBadge :tone="STATUS_BADGE[c.status].tone">{{ STATUS_BADGE[c.status].label }}</PillBadge>
+          <StatusChip :status="STATUS_MAP[c.status].tone" :label="STATUS_MAP[c.status].label" />
         </div>
         <p class="benefit-summary">{{ c.summary }}</p>
         <p class="benefit-value">{{ c.benefit_value }}</p>
-        <div class="benefit-bottom">
-          <PillBadge tone="info">#{{ shortTag(c.tag_name) }}</PillBadge>
-        </div>
       </button>
     </div>
 
@@ -111,7 +98,7 @@ function shortTag(tagName) {
 .lede {
   font-size: var(--font-size-caption);
   color: var(--text-muted);
-  margin: 0 0 20px;
+  margin: 0 0 16px;
 }
 
 .status-text {
@@ -125,53 +112,49 @@ function shortTag(tagName) {
   color: var(--danger);
 }
 
+/* 리스트 전체가 하나의 평평한 표면 — 배경색 대비만으로 페이지와
+   구분하고, 테두리·그림자는 쓰지 않는다. */
 .benefit-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
   margin-bottom: 14px;
 }
 
-.benefit-card {
+.benefit-row {
   appearance: none;
-  border: var(--elevation-border);
-  background: var(--bg);
-  border-radius: var(--radius-lg);
-  padding: 18px 16px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  padding: 16px 18px;
   text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   cursor: pointer;
   font-family: inherit;
-  box-shadow: var(--elevation-shadow);
-  transition:
-    border-color 120ms ease,
-    box-shadow 120ms ease;
+  transition: background-color 120ms ease;
 }
 
-.benefit-card:hover {
-  box-shadow: var(--shadow-md);
+.benefit-row:last-child {
+  border-bottom: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  .benefit-card:hover {
-    border-color: var(--blue);
-  }
-}
-:root[data-theme='dark'] .benefit-card:hover {
-  border-color: var(--blue);
+.benefit-row:hover {
+  background: var(--bg);
 }
 
-.benefit-top {
+.row-top {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .benefit-name {
-  flex: 1 1 auto;
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-title);
   font-weight: 600;
   color: var(--text);
 }
@@ -179,7 +162,7 @@ function shortTag(tagName) {
 .benefit-summary {
   font-size: var(--font-size-caption);
   color: var(--text-muted);
-  line-height: 1.4;
+  line-height: 1.5;
   margin: 0;
 }
 
@@ -187,15 +170,8 @@ function shortTag(tagName) {
   font-size: var(--font-size-caption);
   color: var(--blue-strong);
   font-weight: 600;
-  line-height: 1.4;
-  margin: 2px 0 0;
-}
-
-.benefit-bottom {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
+  line-height: 1.5;
+  margin: 0;
 }
 
 .more-card {
@@ -216,9 +192,8 @@ function shortTag(tagName) {
 }
 
 .more-desc {
-  font-size: var(--font-size-micro);
+  font-size: var(--font-size-caption);
   color: rgba(255, 255, 255, 0.85);
   line-height: 1.4;
 }
-
 </style>

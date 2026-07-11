@@ -60,7 +60,7 @@ function startChat() {
 }
 
 h1 {
-  font-size: var(--font-size-display);
+  font-size: var(--font-size-hero);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.35;
@@ -83,7 +83,7 @@ h1 {
   background: #fff;
   color: var(--blue-strong);
   font-family: inherit;
-  font-size: var(--font-size-button);
+  font-size: var(--font-size-title);
   font-weight: 700;
   padding: 16px;
   cursor: pointer;
@@ -102,7 +102,7 @@ h1 {
 
 .hero-hint {
   text-align: center;
-  font-size: var(--font-size-micro);
+  font-size: var(--font-size-caption);
   color: rgba(255, 255, 255, 0.75);
   margin: 12px 0 0;
 }
@@ -130,8 +130,6 @@ h1 {
   gap: 10px;
   padding: 18px 14px;
   background: var(--surface);
-  border: var(--elevation-border);
-  box-shadow: var(--elevation-shadow);
   border-radius: var(--radius-lg);
 }
 
@@ -145,7 +143,7 @@ h1 {
 }
 
 .category-desc {
-  font-size: var(--font-size-micro);
+  font-size: var(--font-size-caption);
   color: var(--text-muted);
   line-height: 1.45;
 }
@@ -154,9 +152,6 @@ h1 {
   .hero {
     padding-top: 36px;
     padding-bottom: 28px;
-  }
-  h1 {
-    font-size: 25px;
   }
   .home-body {
     padding-top: 24px;
